@@ -33,3 +33,17 @@ zh-Hant/
 .well-known/
 apple-touch-icon.png
 favicon.svg
+
+# Local mirror crawl artifacts and fetch helpers.
+AGENTS.md
+contact/
+e\|\|location.pathname+location.hash,location.origin
+location.href
+r.url
+favicon.ico
+icon-192.png
+icon-512.png
+icon-maskable.png
+site.webmanifest
+tools/assets.py
+tools/mirror.py
