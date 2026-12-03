@@ -25,7 +25,7 @@ course navigation.
 python3 tools/serve.py 8000
 ```
 
-Open <http://localhost:8000/app/>.
+Open <http://localhost:8000/>.
 
 ## Project structure
 
