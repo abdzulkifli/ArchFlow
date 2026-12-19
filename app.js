@@ -114,35 +114,41 @@ function renderCatalog() {
 
 // ---------- stage ----------
 const NODE_SHAPES = {
-  dev:      { shape: 'card', fill: '#f2e9dc' },
-  dns:      { shape: 'box',  fill: '#fcdcbd' },
-  web:      { shape: 'box',  fill: '#cfe3b2' },
-  api:      { shape: 'box',  fill: '#cfe3b2' },
-  app:      { shape: 'box',  fill: '#cfe3b2' },
-  edge:     { shape: 'box',  fill: '#fcdcbd' },
-  gateway:  { shape: 'box',  fill: '#fcdcbd' },
-  eventlog: { shape: 'box',  fill: '#fcdcbd' },
-  source:   { shape: 'box',  fill: '#f2e9dc' },
-  batch:    { shape: 'box',  fill: '#e7ddf5' },
-  stream:   { shape: 'box',  fill: '#cfe3b2' },
-  curated:  { shape: 'box',  fill: '#e7ddf5' },
-  model:    { shape: 'box',  fill: '#e7ddf5' },
-  tool:     { shape: 'box',  fill: '#fcdcbd' },
-  guard:    { shape: 'box',  fill: '#dff0de' },
-  response: { shape: 'box',  fill: '#cfe3b2' },
-  zone:     { shape: 'box',  fill: '#dff0de' },
-  obs:      { shape: 'box',  fill: '#e7ddf5' },
-  consumer: { shape: 'box',  fill: '#cfe3b2' },
-  db:       { shape: 'cyl',  fill: '#e7ddf5' },
-  raw:      { shape: 'cyl',  fill: '#e7ddf5' },
-  warehouse:{ shape: 'cyl',  fill: '#e7ddf5' },
-  vector:   { shape: 'cyl',  fill: '#dff0de' },
-  cache:    { shape: 'cyl',  fill: '#dff0de' },
-  lb:       { shape: 'box',  fill: '#fcdcbd' },
-  queue:    { shape: 'box',  fill: '#fcdcbd' },
+  dev:      { shape: 'card', fill: '#f7e7bd' },
+  dns:      { shape: 'box',  fill: '#f5dc9d' },
+  web:      { shape: 'box',  fill: '#c2e0f2' },
+  api:      { shape: 'box',  fill: '#b8d2f4' },
+  app:      { shape: 'box',  fill: '#bfe0b0' },
+  edge:     { shape: 'box',  fill: '#f4cf9e' },
+  gateway:  { shape: 'box',  fill: '#d9c5f2' },
+  eventlog: { shape: 'box',  fill: '#f2c797' },
+  source:   { shape: 'box',  fill: '#f5dc9d' },
+  batch:    { shape: 'box',  fill: '#d8cdf2' },
+  stream:   { shape: 'box',  fill: '#bfe0b0' },
+  curated:  { shape: 'box',  fill: '#d8cdf2' },
+  model:    { shape: 'box',  fill: '#b8d2f4' },
+  tool:     { shape: 'box',  fill: '#f3c38e' },
+  guard:    { shape: 'box',  fill: '#bfe0b0' },
+  response: { shape: 'box',  fill: '#b8d2f4' },
+  zone:     { shape: 'box',  fill: '#c9e4c0' },
+  obs:      { shape: 'box',  fill: '#d8cdf2' },
+  consumer: { shape: 'box',  fill: '#bfe0b0' },
+  db:       { shape: 'cyl',  fill: '#d8cdf2' },
+  raw:      { shape: 'cyl',  fill: '#d8cdf2' },
+  warehouse:{ shape: 'cyl',  fill: '#d8cdf2' },
+  vector:   { shape: 'cyl',  fill: '#d6ecd2' },
+  cache:    { shape: 'cyl',  fill: '#d6ecd2' },
+  lb:       { shape: 'box',  fill: '#f4cf9e' },
+  queue:    { shape: 'box',  fill: '#f2c797' },
 };
-const FLOW_COLORS = { request: '#d0683a', response: '#7fae5a', handshake: '#9a7bc4', write: '#7fae5a' };
-const NODE_LINE = '#211e1b';
+const NODE_ICONS = {
+  dns: '✦', web: '▤', api: '⇄', app: '▦', edge: '◈', gateway: '✧', eventlog: '≡',
+  source: '◌', batch: '▣', stream: '≋', curated: '▤', model: '✦', tool: '⚙',
+  guard: '✓', response: '↗', zone: '▥', obs: '◔', consumer: '◎', lb: '⇄',
+  queue: '✉',
+};
+const FLOW_COLORS = { request: '#d9694e', response: '#4f9d7a', handshake: '#8a6bc0', write: '#4f9d7a' };
+const NODE_LINE = '#17324a';
 let trafficPaused = false;
 
 // shade a hex color by +/-255
@@ -160,7 +166,7 @@ function nodeCenter(scene, id) {
 
 // walk from a node's center to the edge of its footprint, so arrows land
 // on the shape instead of hiding beneath it
-const FOOTPRINT = { card: [66, 54], cyl: [74, 60], box: [100, 50] };
+const FOOTPRINT = { card: [66, 54], cyl: [68, 56], box: [58, 46] };
 function footprint(scene, id) {
   const n = scene.nodes.find(n => n.id === id);
   const style = NODE_SHAPES[n?.kind] || NODE_SHAPES.web;
@@ -197,67 +203,69 @@ function labelText(lines, cy = 4) {
     `<text x="0" y="${start + i * 22}" text-anchor="middle" class="node-label">${t}</text>`).join('');
 }
 
+function tileLabel(lines) {
+  const start = lines.length === 1 ? 20 : 10;
+  return lines.map((t, i) =>
+    `<text x="0" y="${start + i * 15}" text-anchor="middle" class="node-label tile-label">${t}</text>`).join('');
+}
+
 function nodeSvg(n) {
   const style = NODE_SHAPES[n.kind] || NODE_SHAPES.web;
   const kindLabel = (NODE_KINDS[n.kind] && NODE_KINDS[n.kind].label) || n.id;
   const lines = (n.label ? String(n.label) : String(kindLabel)).split('\n');
   const base = style.fill;
-  const shadow = `<ellipse cx="10" cy="52" rx="86" ry="14" class="node-shadow"/>`;
 
   if (style.shape === 'cyl') {
-    const rx = 66, half = 42;
+    const rx = 60, half = 38;
     return `<g class="node" data-node="${n.id}" transform="translate(${n.x},${n.y})">
-      <ellipse cx="6" cy="${half + 10}" rx="${rx}" ry="17" class="node-shadow"/>
-      <path d="M ${-rx} ${-half} V ${half} A ${rx} 18 0 0 0 ${rx} ${half} V ${-half} Z"
+      <ellipse cx="6" cy="${half + 12}" rx="${rx}" ry="15" class="node-shadow"/>
+      <path d="M ${-rx} ${-half} V ${half} A ${rx} 16 0 0 0 ${rx} ${half} V ${-half} Z"
             fill="${base}" stroke="${NODE_LINE}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M ${-rx + 15} ${-half + 14} V ${half - 8}" stroke="#ffffff" stroke-opacity=".5"
-            stroke-width="12" stroke-linecap="round" fill="none"/>
-      <ellipse cx="0" cy="${-half}" rx="${rx}" ry="18" fill="${shade(base, 24)}"
+      <path d="M ${-rx + 13} ${-half + 13} V ${half - 7}" stroke="#ffffff" stroke-opacity=".5"
+            stroke-width="10" stroke-linecap="round" fill="none"/>
+      <ellipse cx="0" cy="${-half}" rx="${rx}" ry="16" fill="${shade(base, 20)}"
                stroke="${NODE_LINE}" stroke-width="2.2"/>
-      ${labelText(lines, 16)}</g>`;
+      ${lines.map((t, i) => `<text x="0" y="${(lines.length === 1 ? 8 : 1 + i * 14)}" text-anchor="middle" class="node-label cyl-label">${t}</text>`).join('')}</g>`;
   }
 
   if (style.shape === 'card') {
-    // a browser window: title bar + viewport, with a soft back plate
+    // a compact browser window with a soft back plate
     return `<g class="node" data-node="${n.id}" transform="translate(${n.x},${n.y})">
-      <ellipse cx="6" cy="58" rx="70" ry="13" class="node-shadow"/>
-      <rect x="-58" y="-46" width="124" height="96" rx="12" fill="${shade(base, -34)}"
+      <ellipse cx="6" cy="52" rx="62" ry="12" class="node-shadow"/>
+      <rect x="-50" y="-38" width="106" height="86" rx="15" fill="${shade(base, -24)}"
             stroke="${NODE_LINE}" stroke-width="2.2"/>
-      <rect x="-66" y="-54" width="124" height="96" rx="12" fill="${base}"
+      <rect x="-56" y="-44" width="106" height="86" rx="15" fill="${base}"
             stroke="${NODE_LINE}" stroke-width="2.2"/>
-      <path d="M -66 -30 H 58" stroke="${NODE_LINE}" stroke-width="2.2"/>
-      <circle cx="-54" cy="-42" r="4" fill="${shade(base, -50)}" stroke="${NODE_LINE}" stroke-width="1.4"/>
-      <circle cx="-40" cy="-42" r="4" fill="${shade(base, -20)}" stroke="${NODE_LINE}" stroke-width="1.4"/>
-      <circle cx="-26" cy="-42" r="4" fill="#cfe3b2" stroke="${NODE_LINE}" stroke-width="1.4"/>
-      <rect x="-52" y="-16" width="72" height="9" rx="4.5" fill="#ffffff" opacity=".75"/>
-      <rect x="-52" y="2" width="98" height="9" rx="4.5" fill="#ffffff" opacity=".55"/>
-      <rect x="-52" y="20" width="58" height="9" rx="4.5" fill="#ffffff" opacity=".4"/>
-      ${labelText(lines, 34)}</g>`;
+      <path d="M -56 -22 H 50" stroke="${NODE_LINE}" stroke-width="2"/>
+      <circle cx="-45" cy="-33" r="3.6" fill="#d0683a" stroke="${NODE_LINE}" stroke-width="1.3"/>
+      <circle cx="-32" cy="-33" r="3.6" fill="#f3d58e" stroke="${NODE_LINE}" stroke-width="1.3"/>
+      <circle cx="-19" cy="-33" r="3.6" fill="#8fc4a2" stroke="${NODE_LINE}" stroke-width="1.3"/>
+      ${lines.map((t, i) => `<text x="-3" y="${19 + i * 15}" text-anchor="middle" class="node-label card-label">${t}</text>`).join('')}</g>`;
   }
 
-  // isometric block: front face + lit top + shaded side
-  const w = 150, h = 66, d = 26;
-  const hw = w / 2, hh = h / 2, dx = d, dy = d / 2;
-  const front = `${-hw},${-hh} ${hw},${-hh} ${hw},${hh} ${-hw},${hh}`;
-  const top = `${-hw},${-hh} ${-hw + dx},${-hh - dy} ${hw + dx},${-hh - dy} ${hw},${-hh}`;
-  const side = `${hw},${-hh} ${hw + dx},${-hh - dy} ${hw + dx},${hh - dy} ${hw},${hh}`;
+  // rounded hexagonal tile with a soft shadow, icon and label
+  const w = 50, h = 41, cut = 25;
+  const pts = `${-cut},${-h} ${cut},${-h} ${w},0 ${cut},${h} ${-cut},${h} ${-w},0`;
+  const icon = NODE_ICONS[n.kind] || '•';
   return `<g class="node" data-node="${n.id}" transform="translate(${n.x},${n.y})">
-    <ellipse cx="${dx / 2 + 6}" cy="${hh + 10}" rx="${hw + 8}" ry="13" class="node-shadow"/>
-    <polygon points="${side}" fill="${shade(base, -36)}" stroke="${NODE_LINE}" stroke-width="2.2" stroke-linejoin="round"/>
-    <polygon points="${top}" fill="${shade(base, 26)}" stroke="${NODE_LINE}" stroke-width="2.2" stroke-linejoin="round"/>
-    <polygon points="${front}" fill="${base}" stroke="${NODE_LINE}" stroke-width="2.2" stroke-linejoin="round"/>
-    ${labelText(lines)}</g>`;
+    <polygon points="${pts}" transform="translate(4 9)" fill="rgba(16,42,67,.28)" filter="url(#af-node-blur)"/>
+    <polygon points="${pts}" fill="${base}" stroke="${NODE_LINE}" stroke-width="6" stroke-linejoin="round"/>
+    <polyline points="${-cut + 4},${-h + 8} ${-5},${-h + 2} ${5},${-h + 2}" fill="none"
+              stroke="#ffffff" stroke-opacity=".58" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-22" r="13" fill="#ffffff" fill-opacity=".4"/>
+    <text x="0" y="-17" text-anchor="middle" class="node-icon">${icon}</text>
+    ${tileLabel(lines)}</g>`;
 }
 
 const STAGE_DEFS = `<defs>
   <marker id="af-arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-    <path d="M1,1.2 L9,5 L1,8.8 Z" fill="#a89f92"/>
+    <path d="M1,1.2 L9,5 L1,8.8 Z" fill="#8fa5b8"/>
   </marker>
   <marker id="af-arrow-on" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-    <path d="M1,1.2 L9,5 L1,8.8 Z" fill="#211e1b"/>
+    <path d="M1,1.2 L9,5 L1,8.8 Z" fill="#102a43"/>
   </marker>
   <pattern id="af-grid" patternUnits="userSpaceOnUse" x="0" y="-7" width="28" height="14">
-    <path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="#a8916f" stroke-opacity=".55" stroke-width="1"/>
+    <path d="M0 7 L14 0 L28 7 L14 14 Z" fill="none" stroke="#9dbcd2" stroke-opacity=".6" stroke-width="1"/>
   </pattern>
   <radialGradient id="af-fade" cx="50%" cy="48%" r="62%">
     <stop offset="0" stop-color="#fff"/>
@@ -265,6 +273,9 @@ const STAGE_DEFS = `<defs>
     <stop offset="1" stop-color="#fff" stop-opacity="0"/>
   </radialGradient>
   <mask id="af-grid-mask"><rect x="0" y="0" width="1000" height="520" fill="url(#af-fade)"/></mask>
+  <filter id="af-node-blur" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
   <filter id="af-glow" x="-80%" y="-80%" width="260%" height="260%">
     <feGaussianBlur stdDeviation="4" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -334,6 +345,14 @@ function toggleTraffic() {
 
 const TIME_KEYS = ['dns', 'connect', 'request', 'download', 'total'];
 
+function metricLevel(k, v) {
+  if (v === null || v === undefined) return 'none';
+  if (k === 'p99' && typeof v === 'number' && v >= 1000) return 'bad';
+  if (k === 'util' && typeof v === 'number') return v >= 70 ? 'warn' : v < 40 ? 'good' : 'none';
+  if (k === 'lag' && typeof v === 'number' && v >= 5) return 'warn';
+  return 'none';
+}
+
 function metricsHtml(lesson, step) {
   const keys = lesson.metrics || [];
   if (!keys.length) return '';
@@ -346,7 +365,7 @@ function metricsHtml(lesson, step) {
     else if (METRIC_FORMAT[k] && typeof v === 'number') text = METRIC_FORMAT[k](v);
     else if (typeof v === 'number' && TIME_KEYS.includes(k)) text = `${v} ms`;
     else text = String(v);
-    return `<div class="chip"><span class="chip__label">${label}</span><span class="chip__value">${text}</span></div>`;
+    return `<div class="chip" data-k="${k}" data-level="${metricLevel(k, v)}"><span class="chip__label">${label}</span><span class="chip__value">${text}</span></div>`;
   }).join('')}</div>`;
 }
 
@@ -372,9 +391,14 @@ function railHtml(lesson, step, idx) {
     return `<div class="summary-panel"><div class="summary-head">${step.summary.title}</div>${lines}</div>`;
   })() : '';
 
-  const goals = step.goals ? `<section class="card goals is-fresh" id="goals">
+  const goalList = step.goals || lesson.goals || [];
+  const goalDone = Math.floor(((idx + 1) / lesson.steps.length) * goalList.length);
+  const goals = goalList.length ? `<section class="card goals is-fresh" id="goals">
     <div class="eyebrow">You'll learn</div>
-    <ul>${step.goals.map(g => `<li><span class="check"><svg class="i" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>${g}</li>`).join('')}</ul>
+    <ul>${goalList.map((g, i) => {
+      const hit = i < goalDone;
+      return `<li class="${hit ? 'is-hit' : ''}"><span class="check ${hit ? 'is-on' : ''}"><svg class="i" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>${g}</li>`;
+    }).join('')}</ul>
   </section>` : '';
 
   const chapterMeta = {
@@ -402,8 +426,7 @@ function railHtml(lesson, step, idx) {
       <button class="btn-pop btn-next" id="nextStep"><span class="btn-next__label">${nextLabel}</span><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
     </div>
     <div class="guide__hint"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01"></path><path d="M12 12h.01"></path><path d="M14 8h.01"></path><path d="M16 12h.01"></path><path d="M18 8h.01"></path><path d="M6 8h.01"></path><path d="M7 16h10"></path><path d="M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect></svg><span><kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</span></div>
-    ${goals}
-  </section>`;
+  </section>${goals}`;
 }
 
 // ---------- lesson view ----------
@@ -451,9 +474,9 @@ function renderLesson(lessonId, stepNum) {
       </div>
       <div class="stage__canvas">${stageSvg(lesson.scene, step)}</div>
       <div class="stage__legend">
-        <span><span class="dot" style="background:#d0683a"></span>req</span>
-        <span><span class="dot" style="background:#cfe3b2"></span>res</span>
-        <span><span class="dot" style="background:#e7ddf5"></span>ping</span>
+        <span><span class="dot" style="background:#f3c38e"></span>request</span>
+        <span><span class="dot" style="background:#bfe0b0"></span>response</span>
+        <span><span class="dot" style="background:#d8cdf2"></span>handshake</span>
       </div>
     </div>
     <div class="timeline" style="--n:${lesson.steps.length}">
@@ -507,7 +530,7 @@ function renderHome() {
   const total = allLessons().length;
   const done = allLessons().filter(l => (store.progress[l.id] || 0) >= l.steps.length).length;
   $('#homeView').innerHTML = `
-    <h1 class="home-title">ArchFlow</h1>
+    <h1 class="home-title">Arch<span>Flow</span></h1>
     <p class="home-sub">System design, explained one step at a time — ${total} animated lessons across ${COURSE.modules.length} modules.</p>
     <div class="home-grid">${COURSE.modules.map(mod => `
       <div class="home-card" data-open="${mod.id}">
