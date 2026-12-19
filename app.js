@@ -114,13 +114,32 @@ function renderCatalog() {
 
 // ---------- stage ----------
 const NODE_SHAPES = {
-  dev:   { shape: 'card', fill: '#f2e9dc' },
-  dns:   { shape: 'box',  fill: '#fcdcbd' },
-  web:   { shape: 'box',  fill: '#cfe3b2' },
-  db:    { shape: 'cyl',  fill: '#e7ddf5' },
-  cache: { shape: 'cyl',  fill: '#dff0de' },
-  lb:    { shape: 'box',  fill: '#fcdcbd' },
-  queue: { shape: 'box',  fill: '#fcdcbd' },
+  dev:      { shape: 'card', fill: '#f2e9dc' },
+  dns:      { shape: 'box',  fill: '#fcdcbd' },
+  web:      { shape: 'box',  fill: '#cfe3b2' },
+  api:      { shape: 'box',  fill: '#cfe3b2' },
+  app:      { shape: 'box',  fill: '#cfe3b2' },
+  edge:     { shape: 'box',  fill: '#fcdcbd' },
+  gateway:  { shape: 'box',  fill: '#fcdcbd' },
+  eventlog: { shape: 'box',  fill: '#fcdcbd' },
+  source:   { shape: 'box',  fill: '#f2e9dc' },
+  batch:    { shape: 'box',  fill: '#e7ddf5' },
+  stream:   { shape: 'box',  fill: '#cfe3b2' },
+  curated:  { shape: 'box',  fill: '#e7ddf5' },
+  model:    { shape: 'box',  fill: '#e7ddf5' },
+  tool:     { shape: 'box',  fill: '#fcdcbd' },
+  guard:    { shape: 'box',  fill: '#dff0de' },
+  response: { shape: 'box',  fill: '#cfe3b2' },
+  zone:     { shape: 'box',  fill: '#dff0de' },
+  obs:      { shape: 'box',  fill: '#e7ddf5' },
+  consumer: { shape: 'box',  fill: '#cfe3b2' },
+  db:       { shape: 'cyl',  fill: '#e7ddf5' },
+  raw:      { shape: 'cyl',  fill: '#e7ddf5' },
+  warehouse:{ shape: 'cyl',  fill: '#e7ddf5' },
+  vector:   { shape: 'cyl',  fill: '#dff0de' },
+  cache:    { shape: 'cyl',  fill: '#dff0de' },
+  lb:       { shape: 'box',  fill: '#fcdcbd' },
+  queue:    { shape: 'box',  fill: '#fcdcbd' },
 };
 const FLOW_COLORS = { request: '#d0683a', response: '#7fae5a', handshake: '#9a7bc4', write: '#7fae5a' };
 const NODE_LINE = '#211e1b';
@@ -258,11 +277,12 @@ function stageSvg(scene, step) {
     const { d, mid } = linkGeometry(scene, l);
     const arrow = active ? 'af-arrow-on' : 'af-arrow';
     let plate = '';
-    if (active && l.label) {
-      const w = l.label.length * 7.1 + 18;
+    if (active && (step.pathLabel || l.label)) {
+      const label = step.pathLabel || l.label;
+      const w = label.length * 7.1 + 18;
       plate = `<g class="link-label" transform="translate(${mid.x},${mid.y})">
         <rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="7"/>
-        <text x="0" y="4" text-anchor="middle">${l.label}</text></g>`;
+        <text x="0" y="4" text-anchor="middle">${label}</text></g>`;
     }
     return `<path class="link ${active ? 'active' : ''}" d="${d}" marker-end="url(#${arrow})"/>${plate}`;
   }).join('');
@@ -321,7 +341,11 @@ function metricsHtml(lesson, step) {
     const v = step.metrics && step.metrics[k];
     const label = METRIC_LABELS[k] || k;
     const show = v === null || v === undefined;
-    const text = show ? '—' : (typeof v === 'number' && TIME_KEYS.includes(k) ? `${v} ms` : String(v));
+    let text;
+    if (show) text = '—';
+    else if (METRIC_FORMAT[k] && typeof v === 'number') text = METRIC_FORMAT[k](v);
+    else if (typeof v === 'number' && TIME_KEYS.includes(k)) text = `${v} ms`;
+    else text = String(v);
     return `<div class="chip"><span class="chip__label">${label}</span><span class="chip__value">${text}</span></div>`;
   }).join('')}</div>`;
 }
@@ -337,7 +361,7 @@ function railHtml(lesson, step, idx) {
 
   const callout = step.callout ? `<div class="callout callout--${step.callout.kind}">
     <div class="callout__icon"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg></div>
-    <div><div class="callout__title">${step.callout.kind === 'tip' ? 'Tip' : 'Key idea'}</div><p>${step.callout.text}</p></div>
+    <div><div class="callout__title">${({tip:'Tip',warn:'Watch out',next:'Next',insight:'Key idea'})[step.callout.kind] || 'Key idea'}</div><p>${step.callout.text}</p></div>
   </div>` : '';
 
   const body = step.body.map(b => `<p>${b}</p>`).join('');
@@ -353,13 +377,18 @@ function railHtml(lesson, step, idx) {
     <ul>${step.goals.map(g => `<li><span class="check"><svg class="i" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>${g}</li>`).join('')}</ul>
   </section>` : '';
 
-  const chapterMap = { problem: 'red', technique: 'sand' };
-  const chapterColor = chapterMap[step.chapter] || 'sand';
+  const chapterMeta = {
+    problem: { color: 'red', label: 'Problem' },
+    technique: { color: 'sand', label: 'Technique' },
+    tradeoff: { color: 'blue', label: 'Trade-off' },
+    recap: { color: 'blue', label: 'Recap' },
+  };
+  const chapter = chapterMeta[step.chapter] || chapterMeta.technique;
   const nextLabel = idx === lesson.steps.length - 1 ? 'Finish lesson' : `Next: ${lesson.steps[idx + 1].short}`;
   return `<section class="card guide" id="guide">
     <div class="guide__meta">
       <span class="eyebrow">Step ${idx + 1} / ${lesson.steps.length}</span>
-      <span class="chapter chapter--${chapterColor}">${step.chapter === 'problem' ? 'Problem' : 'Technique'}</span>
+      <span class="chapter chapter--${chapter.color}">${chapter.label}</span>
     </div>
     <div class="guide__content is-in" style="--slide: 0px;">
       <h2 class="guide__title">${step.title}</h2>

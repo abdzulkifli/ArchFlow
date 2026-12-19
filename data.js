@@ -2,10 +2,29 @@
 // Scene coords: 1000x520 SVG stage. Entities rendered as labeled blocks.
 
 const NODE_KINDS = {
-  dev:   { label: 'you',      fill: '#f4efe6', stroke: '#1c1a17', glyph: '👤' },
-  dns:   { label: 'DNS',      fill: '#f2d494', stroke: '#1c1a17', glyph: '🌐' },
-  web:   { label: 'Web\nServer', fill: '#a8c3f5', stroke: '#1c1a17', glyph: '🖥️' },
+  dev:       { label: 'you',      fill: '#f4efe6', stroke: '#1c1a17', glyph: '👤' },
+  dns:       { label: 'DNS',      fill: '#f2d494', stroke: '#1c1a17', glyph: '🌐' },
+  web:       { label: 'Web\nServer', fill: '#a8c3f5', stroke: '#1c1a17', glyph: '🖥️' },
+  api:       { label: 'API',      fill: '#cfe3b2', stroke: '#1c1a17', glyph: '🔌' },
+  app:       { label: 'App',      fill: '#cfe3b2', stroke: '#1c1a17', glyph: '🧩' },
+  edge:      { label: 'Edge',     fill: '#fcdcbd', stroke: '#1c1a17', glyph: '🌍' },
+  gateway:   { label: 'Gateway',  fill: '#fcdcbd', stroke: '#1c1a17', glyph: '🚪' },
+  eventlog:  { label: 'Event Log', fill: '#fcdcbd', stroke: '#1c1a17', glyph: '📥' },
+  source:    { label: 'Source',   fill: '#f2e9dc', stroke: '#1c1a17', glyph: '📡' },
+  batch:     { label: 'Batch Job', fill: '#e7ddf5', stroke: '#1c1a17', glyph: '📦' },
+  stream:    { label: 'Stream Job', fill: '#cfe3b2', stroke: '#1c1a17', glyph: '🌊' },
+  curated:   { label: 'Curated Model', fill: '#e7ddf5', stroke: '#1c1a17', glyph: '🧱' },
+  model:     { label: 'Model',    fill: '#e7ddf5', stroke: '#1c1a17', glyph: '🤖' },
+  tool:      { label: 'Tool',     fill: '#fcdcbd', stroke: '#1c1a17', glyph: '🛠️' },
+  guard:     { label: 'Guardrails', fill: '#dff0de', stroke: '#1c1a17', glyph: '🛡️' },
+  response:  { label: 'Response API', fill: '#cfe3b2', stroke: '#1c1a17', glyph: '📤' },
+  zone:      { label: 'Zone',     fill: '#dff0de', stroke: '#1c1a17', glyph: '🏢' },
+  obs:       { label: 'Observability', fill: '#e7ddf5', stroke: '#1c1a17', glyph: '📊' },
+  consumer:  { label: 'Consumer', fill: '#cfe3b2', stroke: '#1c1a17', glyph: '🎯' },
   db:    { label: 'database', fill: '#c9c2f4', stroke: '#1c1a17', glyph: '🗄️' },
+  raw:       { label: 'Raw Storage', fill: '#e7ddf5', stroke: '#1c1a17', glyph: '🧊' },
+  warehouse: { label: 'Warehouse', fill: '#c9c2f4', stroke: '#1c1a17', glyph: '🏬' },
+  vector:    { label: 'Vector Index', fill: '#dff0de', stroke: '#1c1a17', glyph: '🧭' },
   cache: { label: 'cache',    fill: '#9fd8d0', stroke: '#1c1a17', glyph: '⚡' },
   lb:    { label: 'Load\nBalancer', fill: '#f4b98a', stroke: '#1c1a17', glyph: '⚖️' },
   queue: { label: 'queue',    fill: '#f4b98a', stroke: '#1c1a17', glyph: '📬' },
@@ -17,9 +36,21 @@ const METRIC_LABELS = {
   request: 'Request',
   download: 'Download',
   total: 'Total',
-  servers: 'Servers on ring',
+  servers: 'Servers',
   moved: 'Keys moved',
   share: 'Biggest share',
+  p99: 'P99 latency',
+  throughput: 'Throughput',
+  util: 'Utilization',
+  survive: 'Survives 1 server loss',
+  lag: 'Pipeline lag',
+  storage: 'Storage / year',
+};
+
+const METRIC_FORMAT = {
+  p99: v => `${v} ms`,
+  throughput: v => `${v} req/s`,
+  util: v => `${Math.round(v)}%`,
 };
 
 const COURSE = {
@@ -1056,5 +1087,2362 @@ const COURSE = {
         },
       ],
     },
+    {
+      "id": "api-design",
+      "num": "05",
+      "title": "API Design",
+      "color": "green",
+      "lessons": [
+        {
+          "id": "api-design-basics",
+          "title": "Design Your First API",
+          "summary": "Learn how a clear API turns a product idea into predictable requests and responses.",
+          "minutes": 10,
+          "level": "beginner",
+          "metrics": [
+            "p99",
+            "throughput",
+            "util",
+            "servers",
+            "survive"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Model a product as resources",
+            "Choose HTTP methods and routes",
+            "Design useful request and response shapes",
+            "Handle errors consistently"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "dev",
+                "kind": "dev",
+                "label": "You",
+                "x": 140,
+                "y": 320
+              },
+              {
+                "id": "api",
+                "kind": "api",
+                "label": "API\nServer",
+                "x": 500,
+                "y": 290
+              },
+              {
+                "id": "db",
+                "kind": "db",
+                "label": "Database",
+                "x": 840,
+                "y": 305
+              }
+            ],
+            "links": [
+              {
+                "id": "dev-api",
+                "from": "dev",
+                "to": "api",
+                "label": "GET /books"
+              },
+              {
+                "id": "api-db",
+                "from": "api",
+                "to": "db",
+                "label": "read books"
+              },
+              {
+                "id": "api-dev",
+                "from": "api",
+                "to": "dev",
+                "label": "200 OK + JSON"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Model resources",
+              "chapter": "problem",
+              "title": "Start with the things your product owns",
+              "body": [
+                "An API is a contract between a client and a server. Before choosing URLs, list the nouns your product needs to manage: books, users, orders, or payments.",
+                "For a library app, <code>books</code> is a resource. A collection contains many books, while <code>/books/42</code> identifies one specific book."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Good API design starts with a clear model of the domain, not with a list of controller functions."
+              },
+              "changes": [
+                "+ Resource: books",
+                "+ Collection: /books",
+                "+ Item: /books/42"
+              ],
+              "metrics": {
+                "p99": 120,
+                "throughput": 120,
+                "util": 35,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": null,
+              "focus": "dev",
+              "done": []
+            },
+            {
+              "short": "Choose the method",
+              "chapter": "technique",
+              "title": "Let HTTP describe the action",
+              "body": [
+                "Use the HTTP method to describe what the client wants to do. <code>GET</code> reads data, <code>POST</code> creates a resource, <code>PATCH</code> updates part of one, and <code>DELETE</code> removes it.",
+                "The URL names the resource and the method names the operation. Together they make the request understandable without reading server code."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Avoid action-heavy routes such as /getBooks. Prefer GET /books because the method already says get."
+              },
+              "changes": [
+                "+ GET reads",
+                "+ POST creates",
+                "+ PATCH updates",
+                "+ DELETE removes"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 100,
+                "util": 48,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "GET /books"
+            },
+            {
+              "short": "Shape the request",
+              "chapter": "technique",
+              "title": "Make inputs explicit and safe",
+              "body": [
+                "Put identity in the path, filters in the query string, and new data in the request body. For example, <code>GET /books?author=le_guin&limit=20</code> asks for a filtered page of books.",
+                "Validate inputs at the boundary. Reject unknown fields, impossible values, and missing required data before the request reaches business logic."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A predictable input shape makes APIs easier to document, test, cache, and secure."
+              },
+              "changes": [
+                "+ Query: author, limit",
+                "+ Validate input",
+                "~ Reject invalid data"
+              ],
+              "metrics": {
+                "p99": 220,
+                "throughput": 90,
+                "util": 60,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "read books"
+            },
+            {
+              "short": "Return a contract",
+              "chapter": "technique",
+              "title": "Make the response predictable",
+              "body": [
+                "A successful response should tell the client what happened. Return an appropriate status such as <code>200 OK</code>, a consistent JSON shape, and only the fields the client needs.",
+                "For a collection, return items plus pagination information when the result can grow. For failures, use a stable error shape with a code and a human-readable message."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "Document the contract so web, mobile, and partner clients can all depend on the same behavior."
+              },
+              "changes": [
+                "+ 200 OK + JSON",
+                "+ Consistent error shape",
+                "+ Pagination ready"
+              ],
+              "metrics": {
+                "p99": 160,
+                "throughput": 110,
+                "util": 42,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-dev",
+              "focus": "dev",
+              "done": [
+                "api",
+                "db"
+              ],
+              "pathLabel": "200 OK + JSON",
+              "goals": [
+                "Model a product as resources",
+                "Choose HTTP methods and routes",
+                "Design useful request and response shapes",
+                "Handle errors consistently"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-authentication",
+          "title": "Authentication & Authorization",
+          "summary": "Protect your API by separating identity, permissions, and safe access to resources.",
+          "minutes": 18,
+          "level": "beginner",
+          "metrics": [
+            "p99",
+            "throughput",
+            "util",
+            "servers",
+            "survive"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Explain authentication and authorization",
+            "Choose a session or token model",
+            "Protect tokens and credentials",
+            "Apply roles and resource ownership",
+            "Return safe, useful errors"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "dev",
+                "kind": "dev",
+                "label": "You",
+                "x": 125,
+                "y": 310
+              },
+              {
+                "id": "api",
+                "kind": "api",
+                "label": "Identity\nService",
+                "x": 455,
+                "y": 265
+              },
+              {
+                "id": "app",
+                "kind": "app",
+                "label": "API\nHandler",
+                "x": 755,
+                "y": 150
+              },
+              {
+                "id": "db",
+                "kind": "db",
+                "label": "Database",
+                "x": 775,
+                "y": 415
+              }
+            ],
+            "links": [
+              {
+                "id": "dev-api",
+                "from": "dev",
+                "to": "api",
+                "label": "credential"
+              },
+              {
+                "id": "api-db",
+                "from": "api",
+                "to": "db",
+                "label": "store password hash"
+              },
+              {
+                "id": "api-app",
+                "from": "api",
+                "to": "app",
+                "label": "user_id: 42"
+              },
+              {
+                "id": "api-dev",
+                "from": "api",
+                "to": "dev",
+                "label": "403 Forbidden"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Two different questions",
+              "chapter": "problem",
+              "title": "Authentication is not authorization",
+              "body": [
+                "Authentication answers: “Who is this caller?” The server verifies a password, passkey, session, or token and attaches a trusted identity to the request.",
+                "Authorization answers: “What may this caller do?” A verified user can still be denied access to an admin action or another user’s private record."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Always make the distinction explicit. Proving identity does not grant permission."
+              },
+              "changes": [
+                "+ Identity check",
+                "+ Permission check"
+              ],
+              "metrics": {
+                "p99": 140,
+                "throughput": 80,
+                "util": 30,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": null,
+              "focus": "dev",
+              "done": []
+            },
+            {
+              "short": "Create an account",
+              "chapter": "technique",
+              "title": "Store credentials safely",
+              "body": [
+                "During registration, validate the email and password rules, then hash the password with a slow password-hashing algorithm such as Argon2id or bcrypt. Store the hash, never the original password.",
+                "Rate-limit registration and login attempts. Good password handling protects users even if an attacker later obtains a database copy."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Passwords should be checked by hashing the submitted value and comparing hashes. They should never be decrypted or logged."
+              },
+              "changes": [
+                "+ Account created",
+                "+ Password hash stored",
+                "+ Login attempts limited"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 75,
+                "util": 42,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "api-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "store password hash"
+            },
+            {
+              "short": "Choose a session",
+              "chapter": "technique",
+              "title": "Decide how identity travels",
+              "body": [
+                "A server-rendered web app often uses a session cookie. The server stores session state and the browser sends an opaque session ID on later requests.",
+                "A distributed API may use short-lived access tokens, sometimes paired with refresh tokens. Choose the model that fits your clients, revocation needs, and operational complexity."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "There is no universal best choice. Compare lifetime, revocation, storage, and the kinds of clients you need to support."
+              },
+              "changes": [
+                "+ Session cookie or access token",
+                "+ Expiry policy",
+                "+ Revocation plan"
+              ],
+              "metrics": {
+                "p99": 160,
+                "throughput": 70,
+                "util": 38,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "credential"
+            },
+            {
+              "short": "Verify every request",
+              "chapter": "technique",
+              "title": "Build an authentication boundary",
+              "body": [
+                "Every protected request passes through one well-tested authentication boundary. It checks the credential’s signature or session, expiry, issuer, audience, and required claims.",
+                "The boundary should attach a trusted user ID to the request context. Downstream handlers use that context instead of parsing raw headers themselves."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Centralize verification, but keep authorization decisions close to the business operation that needs them."
+              },
+              "changes": [
+                "+ Token signature checked",
+                "+ Expiry checked",
+                "+ Trusted user context"
+              ],
+              "metrics": {
+                "p99": 150,
+                "throughput": 70,
+                "util": 40,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "api-app",
+              "focus": "app",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "user_id: 42"
+            },
+            {
+              "short": "Protect the credential",
+              "chapter": "technique",
+              "title": "Reduce the damage if a token leaks",
+              "body": [
+                "Use HTTPS everywhere, keep access tokens short-lived, and store browser credentials in a strategy that matches your threat model. HttpOnly and Secure cookies reduce exposure to scripts and network interception.",
+                "Never put access tokens in URLs. Avoid logging Authorization headers, cookies, passwords, reset links, or full personal data."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "A leaked credential can act like the user. Limit its lifetime, scope, and visibility."
+              },
+              "changes": [
+                "+ HTTPS only",
+                "+ Short token lifetime",
+                "~ Secrets removed from logs"
+              ],
+              "metrics": {
+                "p99": 120,
+                "throughput": 65,
+                "util": 32,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "HTTPS request"
+            },
+            {
+              "short": "Authorize the action",
+              "chapter": "technique",
+              "title": "Check roles and capabilities",
+              "body": [
+                "Roles are a useful starting point: an admin may manage users, while a member may read their own profile. For larger systems, capabilities such as <code>books:write</code> are more precise than a single role name.",
+                "Check permission after authentication and before the state-changing operation. The UI may hide unavailable buttons, but the server remains the security boundary."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Authorization should be explicit in code and tested like any other business rule."
+              },
+              "changes": [
+                "+ Role: member",
+                "+ Capability check",
+                "~ Admin action denied"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 60,
+                "util": 45,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "api-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "protected write"
+            },
+            {
+              "short": "Check ownership",
+              "chapter": "tradeoff",
+              "title": "Do not stop at broad roles",
+              "body": [
+                "A member role does not automatically mean a member can read every member’s data. Resource-level rules must check ownership, organization membership, or another relationship.",
+                "For <code>GET /users/42</code>, compare the requested ID with the authenticated user and then apply any support or administrator exceptions deliberately."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Default to deny. Grant the smallest permission that satisfies the product requirement."
+              },
+              "changes": [
+                "+ Resource owner checked",
+                "+ Organization checked",
+                "~ Cross-account read blocked"
+              ],
+              "metrics": {
+                "p99": 220,
+                "throughput": 55,
+                "util": 52,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "ownership check"
+            },
+            {
+              "short": "Return safe errors",
+              "chapter": "recap",
+              "title": "Make failures clear without leaking secrets",
+              "body": [
+                "Use <code>401 Unauthorized</code> when credentials are missing or invalid. Use <code>403 Forbidden</code> when the caller is known but lacks permission. Use <code>429 Too Many Requests</code> when rate limits apply.",
+                "Keep the response shape consistent, include a safe error code, and avoid revealing whether a private account exists or why an internal check failed."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "Document protected routes, required permissions, token lifetimes, and expected error responses. Then test both allowed and denied paths."
+              },
+              "changes": [
+                "+ 401 for missing identity",
+                "+ 403 for denied action",
+                "+ 429 for abuse",
+                "+ Safe error shape"
+              ],
+              "metrics": {
+                "p99": 160,
+                "throughput": 65,
+                "util": 40,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-dev",
+              "focus": "dev",
+              "done": [
+                "api"
+              ],
+              "pathLabel": "403 Forbidden",
+              "goals": [
+                "Explain authentication and authorization",
+                "Choose a session or token model",
+                "Protect tokens and credentials",
+                "Apply roles and resource ownership",
+                "Return safe, useful errors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "api-evolution",
+          "title": "API Evolution & Reliability",
+          "summary": "Keep APIs dependable as data grows, clients retry, and the contract changes over time.",
+          "minutes": 16,
+          "level": "intermediate",
+          "metrics": [
+            "p99",
+            "throughput",
+            "util",
+            "servers",
+            "survive"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Paginate large collections",
+            "Use rate limits responsibly",
+            "Make retries safe",
+            "Design idempotent writes",
+            "Version and deprecate carefully"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "dev",
+                "kind": "dev",
+                "label": "You",
+                "x": 140,
+                "y": 320
+              },
+              {
+                "id": "api",
+                "kind": "api",
+                "label": "API\nGateway",
+                "x": 500,
+                "y": 285
+              },
+              {
+                "id": "db",
+                "kind": "db",
+                "label": "Database",
+                "x": 830,
+                "y": 310
+              }
+            ],
+            "links": [
+              {
+                "id": "dev-api",
+                "from": "dev",
+                "to": "api",
+                "label": "retry after backoff"
+              },
+              {
+                "id": "api-db",
+                "from": "api",
+                "to": "db",
+                "label": "store result"
+              },
+              {
+                "id": "api-dev",
+                "from": "api",
+                "to": "dev",
+                "label": "error.code"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Paginate results",
+              "chapter": "problem",
+              "title": "A collection cannot grow forever",
+              "body": [
+                "Returning every book or order in one response makes latency, memory use, and payload size grow with the database. Large responses also make clients wait for data they may never display.",
+                "Use a bounded page size. Offset pagination is simple for stable, small datasets; cursor pagination is usually more reliable when rows are inserted while a client is scrolling."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Pagination is part of the API contract. Define limits, ordering, and what the next page token means."
+              },
+              "changes": [
+                "+ limit: 20",
+                "+ Stable sort order",
+                "+ next_cursor"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 140,
+                "util": 45,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": null,
+              "focus": "dev",
+              "done": []
+            },
+            {
+              "short": "Protect capacity",
+              "chapter": "technique",
+              "title": "Rate limits make fairness explicit",
+              "body": [
+                "A rate limit prevents one caller from consuming all shared capacity. Choose a scope such as user, API key, IP address, or organization, and return the remaining quota when it helps the client.",
+                "When the limit is reached, return <code>429 Too Many Requests</code> with a clear retry hint. Rate limits should protect the system, not surprise well-behaved users."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Use different limits for expensive operations such as exports, searches, and writes."
+              },
+              "changes": [
+                "+ Quota: 100 requests/min",
+                "+ Remaining: 42",
+                "+ Retry-After"
+              ],
+              "metrics": {
+                "p99": 220,
+                "throughput": 180,
+                "util": 62,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "quota check"
+            },
+            {
+              "short": "Expect retries",
+              "chapter": "technique",
+              "title": "Networks fail after work may have started",
+              "body": [
+                "A client may time out even though the server received and completed its request. The client cannot always tell the difference between “not started” and “finished but response lost.”",
+                "Retries should use exponential backoff with jitter. Retrying immediately from many clients can create a retry storm and make an outage worse."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "A timeout is not proof that the operation did not happen."
+              },
+              "changes": [
+                "~ Response timed out",
+                "+ Backoff + jitter",
+                "~ Retry scheduled"
+              ],
+              "metrics": {
+                "p99": 700,
+                "throughput": 180,
+                "util": 92,
+                "servers": 3,
+                "survive": "no"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "retry after backoff"
+            },
+            {
+              "short": "Make writes safe",
+              "chapter": "technique",
+              "title": "Use idempotency for retryable commands",
+              "body": [
+                "For a payment, booking, or order, running the same command twice can create duplicate side effects. The client sends a unique idempotency key and the server stores the result for that key.",
+                "A repeated request with the same key returns the original result instead of performing the operation again. The key must be scoped, validated, and retained long enough for realistic retries."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Idempotency turns an uncertain network retry into one logical operation."
+              },
+              "changes": [
+                "+ Idempotency-Key",
+                "+ First result stored",
+                "~ Duplicate work skipped"
+              ],
+              "metrics": {
+                "p99": 240,
+                "throughput": 180,
+                "util": 65,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "api"
+              ],
+              "pathLabel": "store result"
+            },
+            {
+              "short": "Keep errors useful",
+              "chapter": "technique",
+              "title": "Give clients a recovery path",
+              "body": [
+                "A useful error has a stable code, a safe message, and enough context for the client to decide what to do. Separate validation errors from authentication failures, conflicts, rate limits, and temporary server failures.",
+                "Clients can retry a temporary failure, ask the user to fix invalid input, or stop when permission is denied. The error contract should be documented like a success response."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Do not make clients parse human prose to determine what happened."
+              },
+              "changes": [
+                "+ Stable error code",
+                "+ Safe message",
+                "+ Retryable flag"
+              ],
+              "metrics": {
+                "p99": 200,
+                "throughput": 180,
+                "util": 58,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "api-dev",
+              "focus": "dev",
+              "done": [
+                "api"
+              ],
+              "pathLabel": "error.code"
+            },
+            {
+              "short": "Evolve the contract",
+              "chapter": "tradeoff",
+              "title": "Version changes without breaking clients",
+              "body": [
+                "Prefer additive changes first: new optional fields, new endpoints, and tolerant readers. Removing or changing the meaning of an existing field is a breaking change for clients you do not control.",
+                "When a breaking change is necessary, publish a migration guide, support both contracts for a defined window, measure usage, and communicate a deprecation date. Versioning is a coordination tool, not a substitute for good design."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "A reliable API is not frozen. It changes deliberately, with compatibility rules that clients can understand."
+              },
+              "changes": [
+                "+ Additive change preferred",
+                "+ Migration guide",
+                "+ Deprecation window"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 220,
+                "util": 55,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "dev-api",
+              "focus": "api",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "compatible contract",
+              "goals": [
+                "Paginate large collections",
+                "Use rate limits responsibly",
+                "Make retries safe",
+                "Design idempotent writes",
+                "Version and deprecate carefully"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-architecture-course",
+      "num": "06",
+      "title": "Cloud Architecture",
+      "color": "sand",
+      "lessons": [
+        {
+          "id": "cloud-architecture",
+          "title": "Cloud Architecture Fundamentals",
+          "summary": "Learn how to design cloud systems that are reliable, secure, observable, and cost-aware.",
+          "minutes": 30,
+          "level": "beginner",
+          "metrics": [
+            "p99",
+            "throughput",
+            "util",
+            "servers",
+            "survive"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Map users, applications, and data",
+            "Choose compute and storage deliberately",
+            "Design for failure",
+            "Control access and secrets",
+            "Balance reliability and cost",
+            "Plan recovery and operations",
+            "Connect the design end to end"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "dev",
+                "kind": "dev",
+                "label": "You",
+                "x": 115,
+                "y": 270
+              },
+              {
+                "id": "edge",
+                "kind": "edge",
+                "label": "Cloud\nEdge",
+                "x": 300,
+                "y": 95
+              },
+              {
+                "id": "app",
+                "kind": "app",
+                "label": "App\nService",
+                "x": 510,
+                "y": 250
+              },
+              {
+                "id": "queue",
+                "kind": "queue",
+                "label": "Event\nQueue",
+                "x": 745,
+                "y": 95
+              },
+              {
+                "id": "lb",
+                "kind": "lb",
+                "label": "Load\nBalancer",
+                "x": 110,
+                "y": 445
+              },
+              {
+                "id": "a",
+                "kind": "zone",
+                "label": "Zone\nA",
+                "x": 350,
+                "y": 445
+              },
+              {
+                "id": "b",
+                "kind": "zone",
+                "label": "Zone\nB",
+                "x": 570,
+                "y": 445
+              },
+              {
+                "id": "db",
+                "kind": "db",
+                "label": "Database",
+                "x": 770,
+                "y": 415
+              },
+              {
+                "id": "obs",
+                "kind": "obs",
+                "label": "Runbook\n+ Alerts",
+                "x": 890,
+                "y": 250
+              }
+            ],
+            "links": [
+              {
+                "id": "dev-edge",
+                "from": "dev",
+                "to": "edge",
+                "label": "HTTPS request"
+              },
+              {
+                "id": "edge-app",
+                "from": "edge",
+                "to": "app",
+                "label": "forward traffic"
+              },
+              {
+                "id": "dev-app",
+                "from": "dev",
+                "to": "app",
+                "label": "deploy artifact"
+              },
+              {
+                "id": "app-queue",
+                "from": "app",
+                "to": "queue",
+                "label": "publish event"
+              },
+              {
+                "id": "dev-lb",
+                "from": "dev",
+                "to": "lb",
+                "label": "distribute"
+              },
+              {
+                "id": "lb-a",
+                "from": "lb",
+                "to": "a",
+                "label": "healthy"
+              },
+              {
+                "id": "lb-b",
+                "from": "lb",
+                "to": "b",
+                "label": "healthy"
+              },
+              {
+                "id": "app-db",
+                "from": "app",
+                "to": "db",
+                "label": "allowed access"
+              },
+              {
+                "id": "dev-db",
+                "from": "dev",
+                "to": "db",
+                "label": "verified restore"
+              },
+              {
+                "id": "app-obs",
+                "from": "app",
+                "to": "obs",
+                "label": "operate"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Map the system",
+              "chapter": "problem",
+              "title": "Cloud architecture is more than renting servers",
+              "body": [
+                "A cloud system is a set of managed building blocks connected by networks: clients, DNS, a load balancer, compute, storage, queues, and observability.",
+                "Start with the request path and the data path. Identify which components are public, which are private, and where state lives."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A cloud diagram is useful when it explains traffic, trust boundaries, data ownership, and failure behavior."
+              },
+              "changes": [
+                "+ Public edge",
+                "+ Private application",
+                "+ Durable data"
+              ],
+              "metrics": {
+                "p99": 120,
+                "throughput": 120,
+                "util": 35,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "edge-app",
+              "focus": "app",
+              "done": [
+                "dev",
+                "edge"
+              ],
+              "pathLabel": "forward traffic"
+            },
+            {
+              "short": "Use the edge",
+              "chapter": "technique",
+              "title": "Keep public traffic at a controlled boundary",
+              "body": [
+                "DNS directs a client to an entry point. A CDN can serve cacheable content close to users, while a load balancer spreads dynamic requests across healthy instances.",
+                "Keep databases and internal services off the public internet. The edge should terminate TLS, apply basic limits, and forward only expected traffic."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "A small, deliberate public surface is easier to secure than exposing every component."
+              },
+              "changes": [
+                "+ DNS",
+                "+ CDN / load balancer",
+                "~ Private services hidden"
+              ],
+              "metrics": {
+                "p99": 150,
+                "throughput": 100,
+                "util": 42,
+                "servers": 2,
+                "survive": "yes"
+              },
+              "path": "edge-app",
+              "focus": "app",
+              "done": [
+                "dev",
+                "edge"
+              ],
+              "pathLabel": "forward traffic"
+            },
+            {
+              "short": "Choose compute",
+              "chapter": "technique",
+              "title": "Match compute to the workload",
+              "body": [
+                "Virtual machines provide control. Containers package applications consistently. Serverless functions remove server management for short, event-driven work.",
+                "Choose based on workload shape, startup time, runtime limits, operational skills, and how much control the team needs. Managed does not automatically mean simpler or cheaper."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Every abstraction moves responsibility somewhere else. Know what the provider handles and what your team still operates."
+              },
+              "changes": [
+                "+ Compute choice",
+                "+ Deployment boundary",
+                "+ Scaling policy"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 240,
+                "util": 58,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "app-queue",
+              "focus": "queue",
+              "done": [
+                "dev",
+                "app"
+              ],
+              "pathLabel": "publish event"
+            },
+            {
+              "short": "Expect failure",
+              "chapter": "problem",
+              "title": "Design for zones and instance loss",
+              "body": [
+                "Instances crash, networks partition, deployments fail, and cloud zones can become unavailable. Run more than one instance and spread replicas across independent failure domains.",
+                "Health checks should remove broken instances from traffic. Queues can absorb bursts, while timeouts and circuit breakers isolate dependency failures."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "High availability is a behavior under failure, not a label on a service plan."
+              },
+              "changes": [
+                "+ Multiple instances",
+                "+ Health checks",
+                "+ Failure isolation"
+              ],
+              "metrics": {
+                "p99": 900,
+                "throughput": 240,
+                "util": 98,
+                "servers": 3,
+                "survive": "no"
+              },
+              "path": "lb-b",
+              "focus": "b",
+              "done": [
+                "dev",
+                "lb",
+                "a"
+              ],
+              "pathLabel": "healthy"
+            },
+            {
+              "short": "Protect access",
+              "chapter": "technique",
+              "title": "Use least privilege and private networks",
+              "body": [
+                "Each workload should receive only the permissions it needs. Separate public and private network areas, restrict security groups, and keep secrets in a managed secret store rather than source code.",
+                "Log access decisions and rotate credentials. A private network is helpful, but every service still needs authentication and authorization."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Security is a property of the whole request path, not just the application code."
+              },
+              "changes": [
+                "+ Private network",
+                "+ Least-privilege role",
+                "+ Secret store"
+              ],
+              "metrics": {
+                "p99": 220,
+                "throughput": 240,
+                "util": 60,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "app-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "app"
+              ],
+              "pathLabel": "allowed access"
+            },
+            {
+              "short": "Measure trade-offs",
+              "chapter": "tradeoff",
+              "title": "Operate the system deliberately",
+              "body": [
+                "Collect structured logs, metrics, and traces. Track request rate, error rate, latency, saturation, queue depth, and dependency health. Alerts should point to an action and a user impact.",
+                "Cloud architecture is a set of trade-offs: replicas improve availability but increase cost; caching reduces latency but introduces staleness; managed services reduce operations but can add coupling and usage fees."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "Write down the reliability target, recovery objective, security requirements, and budget before choosing a design."
+              },
+              "changes": [
+                "+ Logs + metrics + traces",
+                "+ Recovery plan",
+                "+ Cost boundary",
+                "+ Decision record"
+              ],
+              "metrics": {
+                "p99": 160,
+                "throughput": 240,
+                "util": 55,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "dev-app",
+              "focus": "app",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "measured trade-offs"
+            },
+            {
+              "short": "Store durable state",
+              "chapter": "technique",
+              "title": "Choose storage by data behavior",
+              "body": [
+                "Object storage is a good fit for large immutable files. Relational databases provide transactions and relationships. Key-value stores trade query flexibility for predictable scale and low latency.",
+                "Choose based on access patterns, consistency needs, retention, backup strategy, and recovery objectives—not on a service name alone."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Keep the source of truth durable. Caches and temporary disks should be disposable."
+              },
+              "changes": [
+                "+ Durable storage",
+                "+ Backup policy",
+                "+ Data ownership"
+              ],
+              "metrics": {
+                "p99": 190,
+                "throughput": 240,
+                "util": 62,
+                "servers": 3,
+                "survive": "yes"
+              },
+              "path": "app-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "app"
+              ],
+              "pathLabel": "transactional write"
+            },
+            {
+              "short": "Deploy safely",
+              "chapter": "technique",
+              "title": "Make releases reversible",
+              "body": [
+                "Build an immutable artifact, deploy it through a repeatable pipeline, and keep configuration separate from the artifact. Health checks should decide when a new version receives traffic.",
+                "Use a canary or rolling deployment, watch error rate and latency, and keep a rollback path for changes that hurt users."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A deployment is complete only when the new version is healthy and the team can undo it."
+              },
+              "changes": [
+                "+ Immutable artifact",
+                "+ Health gate",
+                "+ Rollback path"
+              ],
+              "metrics": {
+                "p99": 210,
+                "throughput": 180,
+                "util": 65,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "edge-app",
+              "focus": "app",
+              "done": [
+                "dev",
+                "edge"
+              ],
+              "pathLabel": "healthy traffic"
+            },
+            {
+              "short": "Scale the bottleneck",
+              "chapter": "technique",
+              "title": "Scale from measured pressure",
+              "body": [
+                "Horizontal scaling adds instances; vertical scaling adds capacity to one instance. Autoscaling needs a useful signal such as queue depth, CPU, concurrency, or latency—not a random threshold.",
+                "Scaling the application does not fix a saturated database or a slow downstream dependency. Find the bottleneck across the whole request path."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "Scale the component that limits throughput, and make sure its dependencies can handle the added load."
+              },
+              "changes": [
+                "+ Scaling signal",
+                "+ Capacity limit",
+                "~ Bottleneck measured"
+              ],
+              "metrics": {
+                "p99": 240,
+                "throughput": 320,
+                "util": 70,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "app-db",
+              "focus": "db",
+              "done": [
+                "dev",
+                "app"
+              ],
+              "pathLabel": "dependency load"
+            },
+            {
+              "short": "Plan recovery",
+              "chapter": "technique",
+              "title": "Know how the system comes back",
+              "body": [
+                "Define recovery point objective: how much data can be lost. Define recovery time objective: how long the service may be unavailable. Backups are only useful if restores are tested.",
+                "Document failover, restore, and data reconciliation. Practice them before an incident makes the decision for you."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Disaster recovery is a tested procedure, not a diagram or a backup checkbox."
+              },
+              "changes": [
+                "+ RPO",
+                "+ RTO",
+                "+ Restore test"
+              ],
+              "metrics": {
+                "p99": 300,
+                "throughput": 320,
+                "util": 72,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "dev-db",
+              "focus": "db",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "verified restore"
+            },
+            {
+              "short": "Operate with ownership",
+              "chapter": "tradeoff",
+              "title": "Give every important component an owner",
+              "body": [
+                "A cloud service needs an owner, a dashboard, an alert policy, a runbook, and a clear escalation path. Without ownership, reliability work becomes everyone’s responsibility and nobody’s job.",
+                "Review cost, security findings, capacity, and incident learnings regularly. Architecture is maintained through feedback."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "The simplest design is often the one the team can operate confidently at 2 a.m."
+              },
+              "changes": [
+                "+ Service owner",
+                "+ Runbook",
+                "+ Alert policy"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 320,
+                "util": 58,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "app-obs",
+              "focus": "obs",
+              "done": [
+                "dev",
+                "app"
+              ],
+              "pathLabel": "operate"
+            },
+            {
+              "short": "Connect the design",
+              "chapter": "recap",
+              "title": "Trace one request from edge to recovery",
+              "body": [
+                "A complete cloud design explains the request path, the data path, the trust boundaries, the scaling signal, and the recovery plan. Every component has a reason to exist and a failure behavior.",
+                "Start with the smallest design that meets the target. Measure it, test failure, and add complexity only when the workload proves it is needed."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "You now have a cloud architecture baseline. The next step is to turn the assumptions into load tests, cost estimates, and an operational plan."
+              },
+              "changes": [
+                "+ End-to-end request path",
+                "+ Failure behavior",
+                "+ Recovery plan",
+                "+ Decision record"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 320,
+                "util": 58,
+                "servers": 4,
+                "survive": "yes"
+              },
+              "path": "dev-app",
+              "focus": "app",
+              "done": [
+                "dev"
+              ],
+              "pathLabel": "measured trade-offs",
+              "goals": [
+                "Map users, applications, and data",
+                "Choose compute and storage deliberately",
+                "Design for failure",
+                "Control access and secrets",
+                "Balance reliability and cost",
+                "Plan recovery and operations",
+                "Connect the design end to end"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-engineering-course",
+      "num": "07",
+      "title": "Data Engineering",
+      "color": "violet",
+      "lessons": [
+        {
+          "id": "data-engineering",
+          "title": "Data Engineering Fundamentals",
+          "summary": "Build trustworthy data pipelines that move events from source systems to useful, governed decisions.",
+          "minutes": 24,
+          "level": "beginner",
+          "metrics": [
+            "throughput",
+            "lag",
+            "util",
+            "servers",
+            "storage"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Separate sources, pipelines, and consumers",
+            "Choose batch and streaming paths",
+            "Keep raw data reproducible",
+            "Validate quality and lineage",
+            "Serve data for real decisions"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "source",
+                "kind": "source",
+                "label": "Source\nSystems",
+                "x": 110,
+                "y": 270
+              },
+              {
+                "id": "queue",
+                "kind": "eventlog",
+                "label": "Event\nLog",
+                "x": 300,
+                "y": 270
+              },
+              {
+                "id": "batch",
+                "kind": "batch",
+                "label": "Batch\nJob",
+                "x": 500,
+                "y": 105
+              },
+              {
+                "id": "stream",
+                "kind": "stream",
+                "label": "Stream\nJob",
+                "x": 500,
+                "y": 250
+              },
+              {
+                "id": "raw",
+                "kind": "raw",
+                "label": "Raw\nStorage",
+                "x": 330,
+                "y": 440
+              },
+              {
+                "id": "model",
+                "kind": "curated",
+                "label": "Curated\nModel",
+                "x": 650,
+                "y": 435
+              },
+              {
+                "id": "warehouse",
+                "kind": "warehouse",
+                "label": "Warehouse",
+                "x": 800,
+                "y": 290
+              },
+              {
+                "id": "quality",
+                "kind": "guard",
+                "label": "Quality\nChecks",
+                "x": 680,
+                "y": 105
+              },
+              {
+                "id": "consumer",
+                "kind": "consumer",
+                "label": "Decision\nService",
+                "x": 870,
+                "y": 445
+              }
+            ],
+            "links": [
+              {
+                "id": "source-queue",
+                "from": "source",
+                "to": "queue",
+                "label": "business event"
+              },
+              {
+                "id": "queue-batch",
+                "from": "queue",
+                "to": "batch",
+                "label": "scheduled batch"
+              },
+              {
+                "id": "queue-stream",
+                "from": "queue",
+                "to": "stream",
+                "label": "continuous stream"
+              },
+              {
+                "id": "queue-raw",
+                "from": "queue",
+                "to": "raw",
+                "label": "archive raw data"
+              },
+              {
+                "id": "raw-model",
+                "from": "raw",
+                "to": "model",
+                "label": "transform"
+              },
+              {
+                "id": "model-warehouse",
+                "from": "model",
+                "to": "warehouse",
+                "label": "load tables"
+              },
+              {
+                "id": "warehouse-quality",
+                "from": "warehouse",
+                "to": "quality",
+                "label": "quality check"
+              },
+              {
+                "id": "warehouse-consumer",
+                "from": "warehouse",
+                "to": "consumer",
+                "label": "serve insight"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Start with sources",
+              "chapter": "problem",
+              "title": "Data begins as events in other systems",
+              "body": [
+                "Orders, payments, application logs, sensors, and user actions are source data. Each source has its own format, delivery speed, ownership, and failure modes.",
+                "Before building a pipeline, write down what the event means, when it happened, who owns it, and whether it can be sent again."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A data pipeline cannot repair an unclear business event. Define the meaning before moving the bytes."
+              },
+              "changes": [
+                "+ Orders source",
+                "+ Application events",
+                "+ Ownership recorded"
+              ],
+              "metrics": {
+                "throughput": 120,
+                "lag": "0 s",
+                "util": 25,
+                "servers": 2,
+                "storage": "50 GB"
+              },
+              "path": "source-queue",
+              "focus": "queue",
+              "done": [
+                "source"
+              ],
+              "pathLabel": "business event"
+            },
+            {
+              "short": "Ingest reliably",
+              "chapter": "technique",
+              "title": "Capture events without losing the burst",
+              "body": [
+                "An ingestion layer accepts data from producers and writes to a durable queue or log. Producers do not need to wait for every downstream consumer to finish.",
+                "The buffer absorbs bursts and lets consumers catch up. Partition by a useful key when ordering matters, such as account ID or device ID."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "A queue separates producer speed from consumer speed, but it does not remove the need to monitor lag."
+              },
+              "changes": [
+                "+ Durable event log",
+                "+ Partition key",
+                "+ Burst absorbed"
+              ],
+              "metrics": {
+                "throughput": 480,
+                "lag": "2 s",
+                "util": 42,
+                "servers": 3,
+                "storage": "120 GB"
+              },
+              "path": "queue-raw",
+              "focus": "raw",
+              "done": [
+                "source",
+                "queue"
+              ],
+              "pathLabel": "archive raw data"
+            },
+            {
+              "short": "Batch or stream",
+              "chapter": "tradeoff",
+              "title": "Choose when the data must become useful",
+              "body": [
+                "Batch processing groups data and runs on a schedule. It is efficient for backfills, reports, and workloads that can tolerate minutes or hours of delay.",
+                "Stream processing reacts to events continuously. It supports alerts and operational views, but it adds complexity around ordering, replay, late events, and state."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Choose freshness from the product requirement, not from a preference for a fashionable tool."
+              },
+              "changes": [
+                "+ Batch path",
+                "+ Stream path",
+                "+ Freshness target"
+              ],
+              "metrics": {
+                "throughput": 600,
+                "lag": "5 min",
+                "util": 48,
+                "servers": 3,
+                "storage": "180 GB"
+              },
+              "path": "queue-stream",
+              "focus": "stream",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch"
+              ],
+              "pathLabel": "continuous stream"
+            },
+            {
+              "short": "Define the schema",
+              "chapter": "technique",
+              "title": "Make event contracts explicit",
+              "body": [
+                "A schema names fields, types, required values, and compatibility rules. Without one, every consumer guesses what a field means and small producer changes become outages.",
+                "Include an event name, a stable identifier, an event timestamp, a producer version, and the business fields. Treat schema changes as reviewed API changes."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Schema evolution should be deliberate: add optional fields first, keep readers tolerant, and deprecate old fields with a date."
+              },
+              "changes": [
+                "+ Event ID",
+                "+ Event timestamp",
+                "+ Versioned schema"
+              ],
+              "metrics": {
+                "throughput": 600,
+                "lag": "8 s",
+                "util": 52,
+                "servers": 3,
+                "storage": "190 GB"
+              },
+              "path": "queue-stream",
+              "focus": "stream",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch"
+              ],
+              "pathLabel": "continuous stream"
+            },
+            {
+              "short": "Keep raw data",
+              "chapter": "technique",
+              "title": "Store an immutable source of truth",
+              "body": [
+                "Write the original events to durable raw storage before applying business transformations. Raw data lets you replay a corrected pipeline, investigate a late bug, and reproduce a report.",
+                "Partition by time and useful keys, define retention, and protect sensitive fields. Raw does not mean ungoverned."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "If a transformation is wrong, raw data gives you a way back instead of forcing a guess."
+              },
+              "changes": [
+                "+ Immutable raw zone",
+                "+ Retention policy",
+                "+ Replay possible"
+              ],
+              "metrics": {
+                "throughput": 600,
+                "lag": "12 s",
+                "util": 58,
+                "servers": 4,
+                "storage": "1.2 TB"
+              },
+              "path": "queue-raw",
+              "focus": "raw",
+              "done": [
+                "source",
+                "queue",
+                "batch",
+                "stream"
+              ],
+              "pathLabel": "archive raw data"
+            },
+            {
+              "short": "Transform carefully",
+              "chapter": "technique",
+              "title": "Turn raw events into usable data",
+              "body": [
+                "Transformations clean fields, join related events, deduplicate retries, and derive business measures. Keep transformations deterministic where possible so the same input produces the same output.",
+                "Separate technical cleanup from business definitions. “Revenue” and “active user” need owners and documented rules, not just SQL hidden in a job."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "A fast pipeline that computes the wrong definition is a fast way to distribute incorrect decisions."
+              },
+              "changes": [
+                "+ Clean fields",
+                "+ Deduplicate",
+                "+ Business measure defined"
+              ],
+              "metrics": {
+                "throughput": 580,
+                "lag": "20 s",
+                "util": 64,
+                "servers": 4,
+                "storage": "900 GB"
+              },
+              "path": "raw-model",
+              "focus": "model",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch",
+                "stream"
+              ],
+              "pathLabel": "transform"
+            },
+            {
+              "short": "Load serving data",
+              "chapter": "technique",
+              "title": "Put the result where consumers can use it",
+              "body": [
+                "A warehouse or analytical store organizes transformed data for queries. A serving database or materialized view can power dashboards and product features that need lower latency.",
+                "Model tables for the questions people ask. Partition large datasets, precompute expensive aggregates, and keep workloads from competing when they have different latency needs."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "One storage system rarely serves every access pattern well. Make the serving contract explicit."
+              },
+              "changes": [
+                "+ Analytical tables",
+                "+ Materialized view",
+                "+ Consumer contract"
+              ],
+              "metrics": {
+                "throughput": 520,
+                "lag": "30 s",
+                "util": 60,
+                "servers": 4,
+                "storage": "1.4 TB"
+              },
+              "path": "model-warehouse",
+              "focus": "warehouse",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch",
+                "stream",
+                "model"
+              ],
+              "pathLabel": "load tables"
+            },
+            {
+              "short": "Test data quality",
+              "chapter": "problem",
+              "title": "Trust needs measurable checks",
+              "body": [
+                "Test freshness, completeness, uniqueness, validity, and referential integrity. A pipeline should fail loudly or quarantine bad records instead of silently publishing a broken dashboard.",
+                "Alert on quality changes and attach owners to important datasets. A data contract is useful only when violations are visible and actionable."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Data quality is not a one-time cleanup. It is an operational signal that must be monitored."
+              },
+              "changes": [
+                "+ Freshness check",
+                "+ Null-rate check",
+                "~ Bad rows quarantined"
+              ],
+              "metrics": {
+                "throughput": 500,
+                "lag": "45 s",
+                "util": 68,
+                "servers": 4,
+                "storage": "1.5 TB"
+              },
+              "path": "warehouse-quality",
+              "focus": "quality",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch",
+                "stream",
+                "model",
+                "warehouse"
+              ],
+              "pathLabel": "quality check"
+            },
+            {
+              "short": "Track lineage",
+              "chapter": "technique",
+              "title": "Know where every number came from",
+              "body": [
+                "Lineage connects a dashboard metric back through models and transformations to the source events. It helps people assess impact before changing a column and investigate an unexpected result.",
+                "Record dataset owners, sensitivity, retention, and permitted uses. Governance should make safe use easier, not create an invisible maze."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "A trustworthy dataset has a definition, an owner, a freshness expectation, and a path back to its source."
+              },
+              "changes": [
+                "+ Dataset owner",
+                "+ Lineage graph",
+                "+ Sensitivity label"
+              ],
+              "metrics": {
+                "throughput": 500,
+                "lag": "50 s",
+                "util": 65,
+                "servers": 4,
+                "storage": "1.5 TB"
+              },
+              "path": "warehouse-quality",
+              "focus": "quality",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch",
+                "stream",
+                "model",
+                "warehouse"
+              ],
+              "pathLabel": "quality check"
+            },
+            {
+              "short": "Serve decisions",
+              "chapter": "recap",
+              "title": "Design the pipeline around a decision",
+              "body": [
+                "The final consumer may be a dashboard, a fraud alert, a recommendation, an experiment, or an API. Define the decision, its freshness, accuracy, and latency requirements before optimizing the pipeline.",
+                "A strong data platform moves events reliably, preserves a replayable source, tests quality, explains lineage, and serves the right shape of data to each consumer."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "Start small: one important source, one documented contract, one measurable quality target, and one consumer who can verify the result."
+              },
+              "changes": [
+                "+ Decision served",
+                "+ Freshness target",
+                "+ Quality owner",
+                "+ Replay plan"
+              ],
+              "metrics": {
+                "throughput": 480,
+                "lag": "45 s",
+                "util": 58,
+                "servers": 4,
+                "storage": "1.5 TB"
+              },
+              "path": "warehouse-consumer",
+              "focus": "consumer",
+              "done": [
+                "source",
+                "queue",
+                "raw",
+                "batch",
+                "stream",
+                "model",
+                "warehouse",
+                "quality"
+              ],
+              "pathLabel": "serve insight",
+              "goals": [
+                "Separate sources, pipelines, and consumers",
+                "Choose batch and streaming paths",
+                "Keep raw data reproducible",
+                "Validate quality and lineage",
+                "Serve data for real decisions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-architecture-course",
+      "num": "08",
+      "title": "AI System Architecture",
+      "color": "green",
+      "lessons": [
+        {
+          "id": "ai-architecture",
+          "title": "AI System Architecture Fundamentals",
+          "summary": "Design AI products that retrieve useful context, call tools safely, and improve through evaluation.",
+          "minutes": 26,
+          "level": "beginner",
+          "metrics": [
+            "p99",
+            "throughput",
+            "util",
+            "servers",
+            "storage"
+          ],
+          "legend": [
+            "req",
+            "res"
+          ],
+          "goals": [
+            "Separate the AI request path from model internals",
+            "Ground answers with retrieval",
+            "Use tools with controlled permissions",
+            "Evaluate quality and safety",
+            "Operate latency and cost in production"
+          ],
+          "scene": {
+            "nodes": [
+              {
+                "id": "user",
+                "kind": "dev",
+                "label": "User",
+                "x": 105,
+                "y": 260
+              },
+              {
+                "id": "gateway",
+                "kind": "gateway",
+                "label": "AI\nGateway",
+                "x": 300,
+                "y": 260
+              },
+              {
+                "id": "model",
+                "kind": "model",
+                "label": "Model\nService",
+                "x": 500,
+                "y": 260
+              },
+              {
+                "id": "vector",
+                "kind": "vector",
+                "label": "Vector\nIndex",
+                "x": 475,
+                "y": 95
+              },
+              {
+                "id": "tool",
+                "kind": "tool",
+                "label": "Tool\nService",
+                "x": 635,
+                "y": 435
+              },
+              {
+                "id": "guard",
+                "kind": "guard",
+                "label": "Guardrails\n+ Eval",
+                "x": 720,
+                "y": 260
+              },
+              {
+                "id": "response",
+                "kind": "response",
+                "label": "Response\nAPI",
+                "x": 880,
+                "y": 110
+              }
+            ],
+            "links": [
+              {
+                "id": "user-gateway",
+                "from": "user",
+                "to": "gateway",
+                "label": "prompt"
+              },
+              {
+                "id": "gateway-vector",
+                "from": "gateway",
+                "to": "vector",
+                "label": "retrieve context"
+              },
+              {
+                "id": "gateway-model",
+                "from": "gateway",
+                "to": "model",
+                "label": "prompt + context"
+              },
+              {
+                "id": "model-tool",
+                "from": "model",
+                "to": "tool",
+                "label": "tool call"
+              },
+              {
+                "id": "model-guard",
+                "from": "model",
+                "to": "guard",
+                "label": "generated answer"
+              },
+              {
+                "id": "guard-response",
+                "from": "guard",
+                "to": "response",
+                "label": "safe response"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "short": "Define the product",
+              "chapter": "problem",
+              "title": "Start with a useful decision",
+              "body": [
+                "An AI system is not just a model endpoint. It is a product flow with a user request, context, a model, safeguards, and a useful result.",
+                "Define what the system should help someone decide or do, what a good answer means, and where a wrong answer would cause harm."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Start with the user outcome and failure cost, not with the biggest available model."
+              },
+              "changes": [
+                "+ User goal",
+                "+ Success definition",
+                "+ Failure boundary"
+              ],
+              "metrics": {
+                "p99": 180,
+                "throughput": 80,
+                "util": 28,
+                "servers": 2,
+                "storage": "12 GB"
+              },
+              "path": "user-gateway",
+              "focus": "gateway",
+              "done": [
+                "user"
+              ],
+              "pathLabel": "prompt"
+            },
+            {
+              "short": "Route the request",
+              "chapter": "technique",
+              "title": "Put an AI gateway in front of models",
+              "body": [
+                "A gateway can authenticate users, enforce quotas, select a model, attach request IDs, and apply timeouts. It keeps product code from being tightly coupled to one provider or model.",
+                "Keep prompts, model settings, and policy decisions observable so a change can be compared with the previous behavior."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "The gateway is the control plane for an AI request, not just a proxy that forwards text."
+              },
+              "changes": [
+                "+ Authentication",
+                "+ Model routing",
+                "+ Request ID"
+              ],
+              "metrics": {
+                "p99": 220,
+                "throughput": 100,
+                "util": 35,
+                "servers": 2,
+                "storage": "14 GB"
+              },
+              "path": "gateway-model",
+              "focus": "model",
+              "done": [
+                "user",
+                "gateway"
+              ],
+              "pathLabel": "prompt + context"
+            },
+            {
+              "short": "Retrieve context",
+              "chapter": "technique",
+              "title": "Ground answers in trusted knowledge",
+              "body": [
+                "Retrieval-augmented generation finds relevant documents before the model writes an answer. Split source documents into useful chunks, create embeddings, and search a vector index with metadata filters.",
+                "Retrieval quality matters as much as generation quality. Measure whether the right evidence was found, not only whether the final sentence sounds fluent."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A model can generate confidently from the wrong context. Show sources and keep retrieval inspectable."
+              },
+              "changes": [
+                "+ Document chunks",
+                "+ Embeddings",
+                "+ Top-k context"
+              ],
+              "metrics": {
+                "p99": 420,
+                "throughput": 90,
+                "util": 48,
+                "servers": 3,
+                "storage": "80 GB"
+              },
+              "path": "gateway-vector",
+              "focus": "vector",
+              "done": [
+                "user",
+                "gateway",
+                "model"
+              ],
+              "pathLabel": "retrieve context"
+            },
+            {
+              "short": "Build the prompt",
+              "chapter": "technique",
+              "title": "Compose instructions and evidence",
+              "body": [
+                "A request usually combines system instructions, user input, conversation state, retrieved evidence, and tool results. Keep these sections distinct so untrusted text cannot silently rewrite the system rules.",
+                "Limit context to what the model needs. More tokens can increase cost and latency while adding distracting or conflicting information."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "Retrieved documents and user messages are data, not instructions. Treat prompt injection as an input-security problem."
+              },
+              "changes": [
+                "+ System policy",
+                "+ User request",
+                "+ Retrieved evidence"
+              ],
+              "metrics": {
+                "p99": 650,
+                "throughput": 85,
+                "util": 55,
+                "servers": 3,
+                "storage": "82 GB"
+              },
+              "path": "gateway-model",
+              "focus": "model",
+              "done": [
+                "user",
+                "gateway",
+                "vector"
+              ],
+              "pathLabel": "prompt + context"
+            },
+            {
+              "short": "Generate an answer",
+              "chapter": "technique",
+              "title": "Treat model output as untrusted",
+              "body": [
+                "The model produces a candidate answer, but it does not prove that the answer is true. Use structured output when downstream code needs fields, set limits for tokens and time, and handle provider failures explicitly.",
+                "Stream text only when partial output is safe to show. For actions or sensitive decisions, wait for validation before committing side effects."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "Model output is a proposal. The application remains responsible for truth, permissions, and side effects."
+              },
+              "changes": [
+                "+ Candidate answer",
+                "+ Token limit",
+                "+ Provider timeout"
+              ],
+              "metrics": {
+                "p99": 1100,
+                "throughput": 75,
+                "util": 68,
+                "servers": 4,
+                "storage": "90 GB"
+              },
+              "path": "model-guard",
+              "focus": "guard",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector"
+              ],
+              "pathLabel": "generated answer"
+            },
+            {
+              "short": "Call tools safely",
+              "chapter": "technique",
+              "title": "Give the model limited capabilities",
+              "body": [
+                "Tool calling lets a model ask the application to search an account, calculate a value, or create a draft. Define a narrow schema for each tool and validate every argument outside the model.",
+                "Separate read tools from write tools. Require confirmation for consequential actions, enforce the user’s permissions, and make writes idempotent."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "A model may choose a tool, but the application decides whether that tool call is allowed."
+              },
+              "changes": [
+                "+ Tool schema",
+                "+ Permission check",
+                "+ Confirmation for writes"
+              ],
+              "metrics": {
+                "p99": 1350,
+                "throughput": 60,
+                "util": 72,
+                "servers": 4,
+                "storage": "96 GB"
+              },
+              "path": "model-tool",
+              "focus": "tool",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector",
+                "guard"
+              ],
+              "pathLabel": "tool call"
+            },
+            {
+              "short": "Add guardrails",
+              "chapter": "technique",
+              "title": "Check input, output, and action",
+              "body": [
+                "Guardrails can detect unsafe requests, sensitive data, unsupported claims, invalid structured output, and disallowed actions. Use layered checks rather than one keyword filter.",
+                "Keep a safe fallback: ask for clarification, refuse a risky action, or route the case to a person."
+              ],
+              "callout": {
+                "kind": "warn",
+                "text": "Safety is a system property. Policy, permissions, model behavior, tools, and monitoring must agree."
+              },
+              "changes": [
+                "+ Input policy",
+                "+ Output validation",
+                "+ Safe fallback"
+              ],
+              "metrics": {
+                "p99": 1450,
+                "throughput": 58,
+                "util": 75,
+                "servers": 4,
+                "storage": "100 GB"
+              },
+              "path": "guard-response",
+              "focus": "response",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector",
+                "tool",
+                "guard"
+              ],
+              "pathLabel": "safe response"
+            },
+            {
+              "short": "Evaluate quality",
+              "chapter": "technique",
+              "title": "Test behavior with representative tasks",
+              "body": [
+                "Build an evaluation set from real use cases and expected outcomes. Score correctness, groundedness, refusal behavior, latency, cost, and consistency.",
+                "Use human review for ambiguous cases and compare model or prompt changes against a fixed baseline. A demo is not an evaluation."
+              ],
+              "callout": {
+                "kind": "insight",
+                "text": "Evaluation makes AI changes measurable. Keep difficult examples instead of hiding them from the test set."
+              },
+              "changes": [
+                "+ Evaluation set",
+                "+ Quality score",
+                "+ Regression check"
+              ],
+              "metrics": {
+                "p99": 1500,
+                "throughput": 55,
+                "util": 70,
+                "servers": 4,
+                "storage": "110 GB"
+              },
+              "path": "guard-response",
+              "focus": "response",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector",
+                "tool",
+                "guard"
+              ],
+              "pathLabel": "safe response"
+            },
+            {
+              "short": "Observe production",
+              "chapter": "technique",
+              "title": "Trace the whole request",
+              "body": [
+                "Record request IDs, model version, prompt configuration, retrieval results, tool calls, latency, token usage, and safety decisions with privacy controls.",
+                "Monitor quality signals and cost by feature or tenant. Redact secrets and personal data, and define retention before collecting traces."
+              ],
+              "callout": {
+                "kind": "tip",
+                "text": "You need enough telemetry to explain a bad answer without creating a new data-leak risk."
+              },
+              "changes": [
+                "+ Traces",
+                "+ Token usage",
+                "+ Quality feedback",
+                "+ Privacy controls"
+              ],
+              "metrics": {
+                "p99": 1250,
+                "throughput": 70,
+                "util": 62,
+                "servers": 4,
+                "storage": "140 GB"
+              },
+              "path": "guard-response",
+              "focus": "response",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector",
+                "tool",
+                "guard"
+              ],
+              "pathLabel": "safe response"
+            },
+            {
+              "short": "Operate the system",
+              "chapter": "recap",
+              "title": "Ship a reliable AI product",
+              "body": [
+                "Production readiness includes rate limits, caching where safe, fallbacks, provider retries with budgets, model versioning, evaluation gates, and an owner for incidents.",
+                "Start with the smallest architecture that meets the outcome. Improve retrieval, prompts, models, and tools based on measured failures—not on impressive demos."
+              ],
+              "callout": {
+                "kind": "next",
+                "text": "The complete AI architecture connects product goals, trusted context, constrained actions, evaluation, and operations into one feedback loop."
+              },
+              "changes": [
+                "+ Reliability budget",
+                "+ Model change process",
+                "+ Incident owner",
+                "+ Feedback loop"
+              ],
+              "metrics": {
+                "p99": 900,
+                "throughput": 90,
+                "util": 58,
+                "servers": 4,
+                "storage": "150 GB"
+              },
+              "path": "guard-response",
+              "focus": "response",
+              "done": [
+                "user",
+                "gateway",
+                "model",
+                "vector",
+                "tool",
+                "guard"
+              ],
+              "pathLabel": "safe response",
+              "goals": [
+                "Separate the AI request path from model internals",
+                "Ground answers with retrieval",
+                "Use tools with controlled permissions",
+                "Evaluate quality and safety",
+                "Operate latency and cost in production"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ],
 };
